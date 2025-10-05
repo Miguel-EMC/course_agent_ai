@@ -1,0 +1,22 @@
+[project]
+name = "my-course-agent-ai"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain>=1.0.0a10",
+    "langchain-aws>=0.2.35",
+    "langgraph>=1.0.0a4",
+    "langgraph-cli[inmem]>=0.4.2",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=6.30.1",
+    "langgraph-cli[inmem]>=0.4.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["*"]
