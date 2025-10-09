@@ -1,4 +1,4 @@
-from langgraph.graph import MessagesState
+from langgraph.graph import MessagesState, StateGraph, START, END
 from langchain_aws import ChatBedrock
 import random
 import os
@@ -31,6 +31,30 @@ rag_chain = (
     | prompt
     | anthropic_llm
 )
+
+
+def rag_node(state: MessagesState) -> MessagesState:
+    """Node that processes messages using RAG."""
+    # Get the last message as the question
+    messages = state["messages"]
+    last_message = messages[-1]
+    question = last_message.content
+
+    # Invoke the RAG chain
+    response = rag_chain.invoke(question)
+
+    # Return the response as a new message
+    return {"messages": [response]}
+
+
+# Build the graph
+builder = StateGraph(MessagesState)
+builder.add_node("rag_node", rag_node)
+builder.add_edge(START, "rag_node")
+builder.add_edge("rag_node", END)
+
+# Compile the agent
+agent = builder.compile()
 
 # response = rag_chain.invoke("What job positions are available at Lateral?")
 # response.pretty_print()
